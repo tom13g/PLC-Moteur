@@ -6,6 +6,7 @@ Un automate simulé en Python pilote un moteur asynchrone. On le commande en **M
 
 | Document | Contenu |
 |----------|---------|
+| [Table d'échange Modbus](TABLE_MODBUS.md) | Toutes les variables Modbus du projet dans un seul tableau |
 | [Fiche technique automate](docs/fiche_technique_automate.md) | Étude d'un automate réel : Schneider Modicon M221 |
 | [Fiche mémoire Modbus](docs/fiche_memoire_modbus.md) | Le protocole Modbus et la table d'échange de l'automate simulé |
 | [Description prospective](docs/description_prospective.md) | Objectifs, architecture, étapes et évolutions du projet |
@@ -46,6 +47,7 @@ Le détail (plages, valeurs par défaut, exemples de trames) est dans la [fiche 
 │   ├── package.json          -> Node-RED et ses palettes, commande npm start
 │   └── settings.js           -> réglages de Node-RED
 ├── docs/                     -> fiches et documentation
+├── TABLE_MODBUS.md           -> table d'échange Modbus complète
 ├── pyproject.toml, uv.lock   -> dépendances Python (pymodbus)
 └── LICENSE                   -> licence GPL v3
 ```
