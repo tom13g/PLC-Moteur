@@ -1,66 +1,156 @@
-"""Client de démonstration (IHM provisoire) : démarre le moteur, observe, l'arrête."""
+# =====================================================================
+#  Client en ligne de commande pour piloter l'automate simule
+#  (lancer server.py avant, dans un autre terminal)
+#
+#  On tape une commande au clavier, par exemple :
+#      marche            -> demarre le moteur
+#      consigne 900      -> regle la consigne du mode manuel a 900 tr/min
+#      etat              -> affiche l'etat de l'automate
+#      aide              -> liste toutes les commandes
+# =====================================================================
 
-import sys
 import time
-from datetime import datetime
 
 from pymodbus.client import ModbusTcpClient
 
-from tp_simu_auto import modbus_map as mm
+# ---------------- Connexion ----------------
+ADRESSE_IP = "127.0.0.1"
+PORT = 502
+ESCLAVE = 1
 
-HOTE = "127.0.0.1"
-INTERVALLE = 0.2  # secondes entre deux affichages
-DUREE_MARCHE = 7.0  # secondes d'observation moteur en marche
-DUREE_ARRET = 12.0  # secondes d'observation pendant le retour au repos
+# ---------------- Table Modbus (identique a server.py) ----------------
+# Coils (lecture / ecriture)
+COIL_MARCHE = 0
+COIL_URGENCE = 1
+COIL_MANUEL = 2
+# Holding registers (lecture / ecriture) : nom de la commande -> adresse
+REGLAGES = {
+    "consigne": 0,  # consigne du mode manuel (tr/min)
+    "accel": 1,     # rampe d'acceleration (tr/min/s)
+    "decel": 2,     # rampe de deceleration (tr/min/s)
+}
+# Input registers (lecture seule)
+IR_VITESSE = 0
+IR_CONSIGNE = 1
+
+AIDE = """
+Commandes disponibles :
+  marche              demarrer le moteur
+  arret               arreter le moteur
+  urgence             enclencher l'arret d'urgence
+  rearmer             rearmer l'arret d'urgence
+  auto                passer en mode automatique (1500 tr/min)
+  manuel              passer en mode manuel (consigne reglable)
+  consigne <valeur>   consigne du mode manuel, 0 a 1500 tr/min
+  accel <valeur>      rampe d'acceleration, 50 a 3000 tr/min/s
+  decel <valeur>      rampe de deceleration, 50 a 3000 tr/min/s
+  etat                afficher l'etat de l'automate
+  suivre <secondes>   afficher la vitesse en direct pendant x secondes
+  aide                afficher cette aide
+  quitter             fermer le programme
+"""
 
 
-def afficher_capteurs(client: ModbusTcpClient) -> None:
-    """Lit la commande et les capteurs puis les affiche avec un horodatage."""
-    coils = client.read_coils(mm.CO_MOTEUR, count=1, device_id=mm.DEVICE_ID)
-    registres = client.read_input_registers(
-        mm.IR_VITESSE, count=1, device_id=mm.DEVICE_ID
-    )
-    horodatage = datetime.now().strftime("%H:%M:%S.%f")[:-3]
-    if coils.isError() or registres.isError():
-        print(f"{horodatage} | Erreur de lecture Modbus")
+def afficher_etat(client):
+    """Lit toute la memoire de l'automate et l'affiche."""
+    coils = client.read_coils(0, count=3, device_id=ESCLAVE)
+    reglages = client.read_holding_registers(0, count=3, device_id=ESCLAVE)
+    mesures = client.read_input_registers(0, count=2, device_id=ESCLAVE)
+    if coils.isError() or reglages.isError() or mesures.isError():
+        print("Erreur de lecture Modbus")
         return
-    vitesse = mm.registre_vers_vitesse(registres.registers[0])
-    etat = "ON " if coils.bits[0] else "OFF"
-    print(f"{horodatage} | Moteur={etat} | Vitesse = {vitesse:6.1f} tr/min")
+
+    marche = coils.bits[COIL_MARCHE]
+    urgence = coils.bits[COIL_URGENCE]
+    manuel = coils.bits[COIL_MANUEL]
+
+    print("------------------------------------------")
+    print(f" Moteur          : {'EN MARCHE' if marche else 'ARRETE'}")
+    print(f" Arret d'urgence : {'ENCLENCHE' if urgence else 'rearme'}")
+    print(f" Mode            : {'MANUEL' if manuel else 'AUTOMATIQUE'}")
+    print(f" Vitesse         : {mesures.registers[IR_VITESSE]} tr/min")
+    print(f" Consigne suivie : {mesures.registers[IR_CONSIGNE]} tr/min")
+    print(f" Consigne manu.  : {reglages.registers[REGLAGES['consigne']]} tr/min")
+    print(f" Acceleration    : {reglages.registers[REGLAGES['accel']]} tr/min/s")
+    print(f" Deceleration    : {reglages.registers[REGLAGES['decel']]} tr/min/s")
+    print("------------------------------------------")
 
 
-def observer(client: ModbusTcpClient, duree: float) -> None:
-    """Affiche les capteurs à intervalle régulier pendant duree secondes."""
-    debut = time.monotonic()
-    n = 0
-    while n * INTERVALLE <= duree:
-        afficher_capteurs(client)
-        n += 1
-        # Echéance absolue : le temps de lecture ne fait pas dériver la cadence.
-        time.sleep(max(0.0, debut + n * INTERVALLE - time.monotonic()))
+def suivre_vitesse(client, duree):
+    """Affiche la vitesse toutes les 0,5 s pendant 'duree' secondes."""
+    for _ in range(int(duree * 2)):
+        mesures = client.read_input_registers(0, count=2, device_id=ESCLAVE)
+        if mesures.isError():
+            print("Erreur de lecture Modbus")
+            return
+        vitesse = mesures.registers[IR_VITESSE]
+        barre = "#" * (vitesse // 50)  # petite barre : 1 # = 50 tr/min
+        print(f"{vitesse:5} tr/min |{barre}")
+        time.sleep(0.5)
 
 
-def main() -> int:
-    client = ModbusTcpClient(HOTE, port=mm.PORT)
+def main():
+    client = ModbusTcpClient(ADRESSE_IP, port=PORT)
     if not client.connect():
-        print(f"Connexion impossible au serveur Modbus {HOTE}:{mm.PORT}")
-        return 1
-    try:
-        urgence = client.read_coils(mm.CO_ARRET_URGENCE, count=1, device_id=mm.DEVICE_ID)
-        if not urgence.isError() and urgence.bits[0]:
-            print("Arret d'urgence enclenche : le moteur ne demarrera pas tant qu'il n'est pas rearme.")
+        print(f"Connexion impossible a {ADRESSE_IP}:{PORT} : server.py est-il lance ?")
+        return
 
-        print("--- Demarrage du moteur ---")
-        client.write_coil(mm.CO_MOTEUR, True, device_id=mm.DEVICE_ID)
-        observer(client, DUREE_MARCHE)
+    print(f"Connecte a l'automate {ADRESSE_IP}:{PORT}")
+    print(AIDE)
 
-        print("--- Arret du moteur ---")
-        client.write_coil(mm.CO_MOTEUR, False, device_id=mm.DEVICE_ID)
-        observer(client, DUREE_ARRET)
-    finally:
-        client.close()
-    return 0
+    while True:
+        mots = input("automate> ").strip().lower().split()
+        if not mots:
+            continue
+        commande = mots[0]
+
+        if commande == "quitter":
+            break
+        elif commande == "aide":
+            print(AIDE)
+        elif commande == "etat":
+            afficher_etat(client)
+        elif commande == "marche":
+            urgence = client.read_coils(COIL_URGENCE, count=1, device_id=ESCLAVE)
+            if not urgence.isError() and urgence.bits[0]:
+                print("Refuse : arret d'urgence enclenche, tape 'rearmer' d'abord")
+                continue
+            client.write_coil(COIL_MARCHE, True, device_id=ESCLAVE)
+            print("Ordre de marche envoye")
+        elif commande == "arret":
+            client.write_coil(COIL_MARCHE, False, device_id=ESCLAVE)
+            print("Ordre d'arret envoye")
+        elif commande == "urgence":
+            client.write_coil(COIL_URGENCE, True, device_id=ESCLAVE)
+            print("ARRET D'URGENCE enclenche")
+        elif commande == "rearmer":
+            client.write_coil(COIL_URGENCE, False, device_id=ESCLAVE)
+            print("Arret d'urgence rearme (redemander la marche pour repartir)")
+        elif commande == "auto":
+            client.write_coil(COIL_MANUEL, False, device_id=ESCLAVE)
+            print("Mode automatique")
+        elif commande == "manuel":
+            client.write_coil(COIL_MANUEL, True, device_id=ESCLAVE)
+            print("Mode manuel")
+        elif commande in REGLAGES or commande == "suivre":
+            # Ces commandes ont besoin d'un nombre apres le mot
+            if len(mots) != 2 or not mots[1].isdigit():
+                print(f"Il faut un nombre entier, exemple : {commande} 500")
+                continue
+            valeur = int(mots[1])
+            if valeur > 65535:  # un registre Modbus tient sur 16 bits
+                print("Valeur trop grande (maximum 65535)")
+                continue
+            if commande == "suivre":
+                suivre_vitesse(client, valeur)
+            else:
+                client.write_register(REGLAGES[commande], valeur, device_id=ESCLAVE)
+                print(f"{commande} = {valeur} envoye (l'automate limite la valeur a sa plage)")
+        else:
+            print("Commande inconnue, tape 'aide'")
+
+    client.close()
+    print("Au revoir")
 
 
-if __name__ == "__main__":
-    sys.exit(main())
+main()
