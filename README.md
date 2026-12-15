@@ -110,6 +110,44 @@ Toutes les 0,2 s, l'automate fait un cycle, comme un vrai automate :
 2. **Calculs** : il choisit la vitesse à atteindre et fait monter ou descendre la vitesse selon la rampe.
 3. **Écriture** : il écrit la vitesse et la consigne dans les registres.
 
+### Cycle de l'automate
+
+```mermaid
+flowchart TD
+    A["Attente de 0,2 s<br/>(CYCLE)"] --> B
+    B["1. Lecture des entrées<br/>Coils 0-2 → marche, urgence, manuel<br/>HR 0-2 → consigne, accélération, décélération<br/>limiter() ramène les réglages dans leur plage"] --> C
+    C["2. Calculs<br/>Urgence → marche = False<br/>Choix de la consigne : 0, 1500 ou consigne manuelle<br/>Vitesse rapprochée de la consigne selon la rampe"] --> D
+    D["3. Écriture des sorties<br/>CO 0 ← marche<br/>HR 0-2 ← réglages bornés<br/>IR 0 ← vitesse · IR 1 ← consigne suivie"] --> E
+    E["Affichage dans la console"] --> A
+```
+
+*Diagramme réalisé avec l'aide d'une IA (Claude).*
+
+### États de l'automate
+
+```mermaid
+stateDiagram-v2
+    [*] --> Arret
+    Arret --> Marche : CO 0 ← True
+    Marche --> Arret : CO 0 ← False (décélération HR 2)
+    Arret --> Urgence : CO 1 ← True
+    Marche --> Urgence : CO 1 ← True (freinage 1500 tr/min/s, CO 0 remis à False)
+    Urgence --> Arret : CO 1 ← False (réarmement)
+    note right of Urgence
+        Une demande de marche (CO 0 ← True)
+        est annulée par l'automate
+    end note
+    state Marche {
+        [*] --> Auto
+        Auto --> Manuel : CO 2 ← True
+        Manuel --> Auto : CO 2 ← False
+        Auto : vise 1500 tr/min
+        Manuel : vise la consigne HR 0
+    }
+```
+
+*Diagramme réalisé avec l'aide d'une IA (Claude).*
+
 ## Le flux Node-RED
 
 ```
