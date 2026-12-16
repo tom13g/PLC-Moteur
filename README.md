@@ -6,6 +6,8 @@ Un automate simulé en Python pilote un moteur asynchrone. On le commande en **M
 
 | Document | Contenu |
 |----------|---------|
+| [Rapport de projet](docs/rapport.md) | Rapport écrit complet : cahier des charges, code, tests, difficultés, conclusion |
+| [Fiche oral](docs/fiche_oral.md) | Déroulé de la présentation et de la démonstration |
 | [Table d'échange Modbus](TABLE_MODBUS.md) | Toutes les variables Modbus du projet dans un seul tableau |
 | [Fiche technique automate](docs/fiche_technique_automate.md) | Étude d'un automate réel : Schneider Modicon M221 |
 | [Fiche mémoire Modbus](docs/fiche_memoire_modbus.md) | Le protocole Modbus et la table d'échange de l'automate simulé |

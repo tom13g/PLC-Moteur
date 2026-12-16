@@ -7,3 +7,6 @@ nodered/.config.*.json
 nodered/.config.*.json.backup
 nodered/*.backup
 nodered/flows_cred.json
+
+# Rapport Word personnel (non publie)
+docs/Rapport_PLC-Moteur.docx
