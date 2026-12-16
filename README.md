@@ -10,6 +10,8 @@ Un automate simulé en Python pilote un moteur asynchrone. On le commande en **M
 - **Année** : 2026
 
 > **Usage de l'IA** : une intelligence artificielle a été utilisée comme assistant, pour m'aider à concevoir et à bien comprendre les programmes et pour ajouter des effets spéciaux à l'IHM. Ce projet m'a aussi permis de progresser dans l'utilisation de l'IA, un outil qui n'est pas toujours simple à bien employer.
+>
+> Pour **Node-RED**, je me suis aidé de l'IA car j'avais du mal à comprendre son fonctionnement (les nœuds, les flux, la lecture et l'écriture Modbus, le Dashboard). J'ai rencontré des difficultés, mais en avançant étape par étape j'ai fini par comprendre comment le flux et l'IHM fonctionnent.
 
 > ⚠ **Avertissement** : ce projet sert à apprendre. Les outils (en particulier `cli/modbus_audit.py`) ne doivent être utilisés que sur l'automate simulé du projet ou sur un équipement pour lequel on a une **autorisation écrite**. Accéder à un système informatique ou industriel sans droit, ou en modifier les données, est puni par les **articles 323-1 à 323-3 du Code pénal**.
 
