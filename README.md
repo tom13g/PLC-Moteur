@@ -2,7 +2,7 @@
 
 Un automate simulé en Python pilote un moteur asynchrone. On le commande en **Modbus TCP**, soit au clavier avec un client Python, soit avec une IHM graphique dans Node-RED.
 
-![IHM du moteur en régime établi à 1500 tr/min](images/ihm_regime.jpg)
+![IHM du moteur en régime établi à 1500 tr/min](docs/captures/ihm_regime.jpg)
 
 ## Ce que fait l'automate
 
@@ -27,7 +27,7 @@ Note : cet arrêt d'urgence est une simulation. Sur une vraie machine, il est c�
 | Input Register | 0 | Vitesse du moteur (tr/min) |
 | Input Register | 1 | Consigne suivie (tr/min) |
 
-Le détail (plages, valeurs par défaut, codes fonction) est dans la [table d'échange Modbus](TABLE_MODBUS.md).
+Le détail (plages, valeurs par défaut, codes fonction) est dans la [table d'échange Modbus](docs/cartographie-memoire.md).
 
 ## Structure du projet
 
@@ -38,7 +38,7 @@ Le détail (plages, valeurs par défaut, codes fonction) est dans la [table d'é
 │   ├── flows.json            -> flux Modbus (lecture / écriture) et IHM
 │   ├── package.json          -> Node-RED et ses palettes, commande npm start
 │   └── settings.js           -> réglages de Node-RED
-├── TABLE_MODBUS.md           -> table d'échange Modbus complète
+├── docs/cartographie-memoire.md           -> table d'échange Modbus complète
 ├── pyproject.toml, uv.lock   -> dépendances Python (pymodbus)
 └── LICENSE                   -> licence GPL v3
 ```
@@ -58,13 +58,13 @@ npm install          # Node-RED et ses palettes
 **1. Lancer l'automate** (terminal 1) :
 
 ```bash
-uv run server.py
+uv run plc/server.py
 ```
 
 **2a. Le piloter au clavier** (terminal 2) :
 
 ```bash
-uv run client.py
+uv run cli/client.py
 ```
 
 ```
@@ -139,7 +139,7 @@ stateDiagram-v2
 
 ## Le flux Node-RED
 
-![Le flux dans l'éditeur Node-RED](images/nodered_flux.png)
+![Le flux dans l'éditeur Node-RED](docs/captures/nodered_flux.png)
 
 ```
 Modbus Read (coils)       ─┐
@@ -168,25 +168,25 @@ Effets : une onde verte au démarrage et, en arrêt d'urgence, un flash rouge, u
 
 La phase passe à **ACCÉLÉRATION** (orange) et la vitesse monte vers 1500 tr/min avec la rampe d'accélération.
 
-![Démarrage en mode automatique, phase d'accélération](images/ihm_acceleration.jpg)
+![Démarrage en mode automatique, phase d'accélération](docs/captures/ihm_acceleration.jpg)
 
 ### Mode manuel
 
 Le moteur suit la consigne réglée avec le curseur (ici 600 tr/min). La courbe montre la montée à 1500 tr/min en mode auto, puis la décélération jusqu'à la consigne manuelle.
 
-![Mode manuel, le moteur suit la consigne de 600 tr/min](images/ihm_manuel.jpg)
+![Mode manuel, le moteur suit la consigne de 600 tr/min](docs/captures/ihm_manuel.jpg)
 
 ### Arrêt d'urgence
 
 L'écran passe en rouge, un bandeau de danger clignote, le moteur freine en 1 seconde et le bouton MARCHE est grisé. Le coup de poing est remplacé par le bouton **RÉARMER**.
 
-![Arrêt d'urgence enclenché](images/ihm_urgence.jpg)
+![Arrêt d'urgence enclenché](docs/captures/ihm_urgence.jpg)
 
 ### Perte de liaison
 
 Si l'automate ne répond plus depuis 2 secondes, l'IHM affiche **HORS LIGNE** et grise toutes les commandes. Elle repasse **EN LIGNE** toute seule quand l'automate redémarre.
 
-![Liaison avec l'automate perdue](images/ihm_hors_ligne.jpg)
+![Liaison avec l'automate perdue](docs/captures/ihm_hors_ligne.jpg)
 
 ## Licence
 

@@ -1,12 +1,31 @@
+# Python
 __pycache__/
 *.pyc
+.venv/
+.pytest_cache/
+.ruff_cache/
 
-# Node-RED : dépendances et fichiers d'exécution
+# Node-RED : dependances et fichiers d'execution
 node_modules/
 nodered/.config.*.json
 nodered/.config.*.json.backup
 nodered/*.backup
-nodered/flows_cred.json
+*_cred.json
 
-# Documents personnels (rapport, fiches) : gardes sur le PC, non publies
-docs/
+# Journal du script d'audit
+audit_*.log
+
+# Editeurs / systeme
+.vscode/
+.idea/
+Thumbs.db
+.DS_Store
+
+# Documents personnels : gardes sur le PC, non publies
+docs/rapport.md
+docs/fiche_oral.md
+docs/*.docx
+docs/fiche_technique_automate.md
+docs/fiche_memoire_modbus.md
+docs/description_prospective.md
+docs/environnement.md
