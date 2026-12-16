@@ -4,6 +4,12 @@
 #
 #  Lancement :  uv run plc/server.py
 #               uv run plc/server.py --host 0.0.0.0 --port 5020
+#
+#  Usage de l'IA : une intelligence artificielle a ete utilisee comme
+#  assistant, pour m'aider a concevoir et a bien comprendre ce programme
+#  et pour ajouter des effets speciaux a l'IHM. Ce travail m'a aussi fait
+#  progresser dans l'utilisation de l'IA, qui n'est pas toujours simple a
+#  bien employer.
 # =====================================================================
 #
 #  TABLE MODBUS (detail complet : docs/cartographie-memoire.md)

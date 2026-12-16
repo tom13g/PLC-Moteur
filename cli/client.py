@@ -7,6 +7,12 @@
 #      consigne 900      -> regle la consigne du mode manuel a 900 tr/min
 #      etat              -> affiche l'etat de l'automate
 #      aide              -> liste toutes les commandes
+#
+#  Usage de l'IA : une intelligence artificielle a ete utilisee comme
+#  assistant, pour m'aider a concevoir et a bien comprendre ce programme
+#  et pour ajouter des effets speciaux a l'IHM. Ce travail m'a aussi fait
+#  progresser dans l'utilisation de l'IA, qui n'est pas toujours simple a
+#  bien employer.
 # =====================================================================
 
 import time
