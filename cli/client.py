@@ -26,8 +26,8 @@ COIL_MANUEL = 2
 # Holding registers (lecture / ecriture) : nom de la commande -> adresse
 REGLAGES = {
     "consigne": 0,  # consigne du mode manuel (tr/min)
-    "accel": 1,     # rampe d'acceleration (tr/min/s)
-    "decel": 2,     # rampe de deceleration (tr/min/s)
+    "accel": 1,  # rampe d'acceleration (tr/min/s)
+    "decel": 2,  # rampe de deceleration (tr/min/s)
 }
 # Input registers (lecture seule)
 IR_VITESSE = 0
