@@ -8,5 +8,5 @@ nodered/.config.*.json.backup
 nodered/*.backup
 nodered/flows_cred.json
 
-# Rapport Word personnel (non publie)
-docs/Rapport_PLC-Moteur.docx
+# Documents personnels (rapport, fiches) : gardes sur le PC, non publies
+docs/

@@ -2,18 +2,6 @@
 
 Un automate simulé en Python pilote un moteur asynchrone. On le commande en **Modbus TCP**, soit au clavier avec un client Python, soit avec une IHM graphique dans Node-RED.
 
-## Documentation
-
-| Document | Contenu |
-|----------|---------|
-| [Rapport de projet](docs/rapport.md) | Rapport écrit complet : cahier des charges, code, tests, difficultés, conclusion |
-| [Fiche oral](docs/fiche_oral.md) | Déroulé de la présentation et de la démonstration |
-| [Table d'échange Modbus](TABLE_MODBUS.md) | Toutes les variables Modbus du projet dans un seul tableau |
-| [Fiche technique automate](docs/fiche_technique_automate.md) | Étude d'un automate réel : Schneider Modicon M221 |
-| [Fiche mémoire Modbus](docs/fiche_memoire_modbus.md) | Le protocole Modbus et la table d'échange de l'automate simulé |
-| [Description prospective](docs/description_prospective.md) | Objectifs, architecture, étapes et évolutions du projet |
-| [Environnement](docs/environnement.md) | Installation et utilisation de Python (uv), Node-RED et Git |
-
 ## Ce que fait l'automate
 
 - **Marche / Arrêt** du moteur.
@@ -37,7 +25,7 @@ Note : cet arrêt d'urgence est une simulation. Sur une vraie machine, il est c�
 | Input Register | 0 | Vitesse du moteur (tr/min) |
 | Input Register | 1 | Consigne suivie (tr/min) |
 
-Le détail (plages, valeurs par défaut, exemples de trames) est dans la [fiche mémoire Modbus](docs/fiche_memoire_modbus.md).
+Le détail (plages, valeurs par défaut, codes fonction) est dans la [table d'échange Modbus](TABLE_MODBUS.md).
 
 ## Structure du projet
 
@@ -48,7 +36,6 @@ Le détail (plages, valeurs par défaut, exemples de trames) est dans la [fiche 
 │   ├── flows.json            -> flux Modbus (lecture / écriture) et IHM
 │   ├── package.json          -> Node-RED et ses palettes, commande npm start
 │   └── settings.js           -> réglages de Node-RED
-├── docs/                     -> fiches et documentation
 ├── TABLE_MODBUS.md           -> table d'échange Modbus complète
 ├── pyproject.toml, uv.lock   -> dépendances Python (pymodbus)
 └── LICENSE                   -> licence GPL v3
@@ -63,8 +50,6 @@ uv sync              # Python et pymodbus
 cd nodered
 npm install          # Node-RED et ses palettes
 ```
-
-Détails dans [Environnement](docs/environnement.md).
 
 ## Utilisation
 

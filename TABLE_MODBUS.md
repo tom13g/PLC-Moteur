@@ -1,6 +1,6 @@
 # Table d'échange Modbus de l'automate
 
-Table d'échange Modbus de l'automate simulé (moteur asynchrone). Les explications détaillées sont dans la [fiche mémoire Modbus](docs/fiche_memoire_modbus.md).
+Table d'échange Modbus de l'automate simulé (moteur asynchrone). Le fonctionnement de l'automate est décrit dans le [README](README.md).
 
 Serveur : **port 502**, **esclave n°1**. Adresses à partir de 0. **Toutes les variables Modbus du projet sont dans ce tableau unique.**
 
@@ -21,5 +21,5 @@ Serveur : **port 502**, **esclave n°1**. Adresses à partir de 0. **Toutes les 
 
 - **Coil 0** : l'automate peut l'écrire lui-même. Si l'arrêt d'urgence est enclenché, il le remet à `False` au cycle suivant : une demande de marche pendant l'arrêt d'urgence est donc annulée.
 - **Bornage des holding registers** : un client peut écrire n'importe quelle valeur de 0 à 65 535. L'automate ramène la valeur dans sa plage et **réécrit le registre corrigé** au cycle suivant. Exemple : écrire 5000 dans le holding register 1 donne 3000 à la relecture.
-- **Consigne suivie (IR 1) ≠ consigne manuelle (HR 0)** : la consigne suivie est la vitesse que l'automate vise réellement en ce moment, en tenant compte du mode, de la commande de marche et de l'arrêt d'urgence (voir la partie « Comportement de l'automate » de la [fiche mémoire Modbus](docs/fiche_memoire_modbus.md#5-comportement-de-lautomate)).
+- **Consigne suivie (IR 1) ≠ consigne manuelle (HR 0)** : la consigne suivie est la vitesse que l'automate vise réellement en ce moment, en tenant compte du mode, de la commande de marche et de l'arrêt d'urgence (voir la partie « Comment marche server.py » du [README](README.md)).
 - **Topic Node-RED** : nom de l'ordre envoyé par un bouton ou un curseur de l'IHM ; la fonction « Table d'écriture » le traduit en écriture Modbus (code 5 pour un coil, code 6 pour un holding register) à l'adresse indiquée.
